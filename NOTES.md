@@ -1,0 +1,10 @@
+- Chosen: tenant-scoped reads/writes, idempotent source IDs, row-level imports, append-only reversals, audit events, as-of balances, monthly summaries and minimal support lookup.
+- Money uses SQL `NUMERIC(18,2)` and Python `Decimal`; currencies are never silently converted or combined.
+- Imports commit each valid row independently so malformed/duplicate rows do not discard good rows.
+- A reversal is a compensating entry; the original record and audit event remain available.
+- `X-Tenant-ID` is a trusted identity supplied by an upstream gateway in this take-home; production must derive it from authenticated membership, never trust a caller-controlled header.
+- `X-Actor-ID` is likewise assumed to be injected by trusted authentication middleware.
+- Skipped: FX, transfer counterpart accounts, role-based authorization, rate limiting, exports and suspicious-activity rules to keep the core ledger auditable.
+- Transfer is modeled as an outflow from this client; a true inter-account transfer needs paired, atomic entries and destination-account semantics.
+- At 100× load, add PostgreSQL indexes/partitioning, connection-pool sizing, async/background bulk ingestion, pagination and pre-aggregated reporting.
+- SQLite is convenient for local evaluation; production concurrency and multi-instance deployments should use PostgreSQL with migrations and stronger authorization.
